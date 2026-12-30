@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3분 고정비 진단 | 덜내당</title>
+<meta name="description" content="휴대폰·인터넷·렌탈·보험 고정비를 3분 만에 무료로 진단합니다.">
+<link rel="icon" href="logo_symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="diagnose">
+<a class="skip" href="#main">본문 바로가기</a>
+<header id="site-header"></header>
+<main id="main">
+<section class="bg-ivory" style="padding-top:44px">
+<div class="wrap wizard">
+  <span class="eyebrow">3분 고정비 진단</span>
+  <h1 style="font-size:clamp(30px,4.4vw,44px)">모르는 칸은 '모름'을 고르셔도 괜찮아요</h1>
+  <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+  <div class="step-label" id="step-label" aria-live="polite">1 / 5 단계</div>
+
+  <!-- STEP 1: 가구 유형 -->
+  <div class="panel" data-step="0">
+    <h2>누구의 생활비를 진단할까요?</h2>
+    <div class="opts" data-required-group="household" role="radiogroup" aria-label="가구 유형">
+      <label class="opt"><input type="radio" name="household" value="senior"><span>우리 집 (시니어 본인)<small>60세 이상 본인 가구</small></span></label>
+      <label class="opt"><input type="radio" name="household" value="child"><span>부모님 대신 (자녀)<small>부모님 댁 생활비를 대신 점검</small></span></label>
+      <label class="opt"><input type="radio" name="household" value="owner"><span>사장님 (사업장)<small>매장·사무실 고정비</small></span></label>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="nav-btns"><span></span><button class="btn btn-primary" type="button" data-next>다음</button></div>
+  </div>
+
+  <!-- STEP 2: 휴대폰 -->
+  <div class="panel" data-step="1" hidden>
+    <h2>휴대폰</h2>
+    <div class="form-grid">
+      <div class="grid g2">
+        <div><label for="mobileLines">회선 수</label><select id="mobileLines"><option value="0">없음</option><option value="1" selected>1회선</option><option value="2">2회선</option><option value="3">3회선</option><option value="4">4회선</option><option value="5">5회선 이상</option></select></div>
+        <div><label for="mobileFee">회선당 월 요금 (원)</label><input id="mobileFee" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 65000"><div class="help">고지서의 '월 청구금액'을 회선 수로 나눈 값. 기기 할부금은 빼고 적어주세요.</div></div>
+      </div>
+      <div>
+        <label>통신사 종류</label>
+        <div class="opts" role="radiogroup" aria-label="통신사 종류">
+          <label class="opt"><input type="radio" name="carrier" value="mno"><span>통신3사<small>SKT · KT · LG U+</small></span></label>
+          <label class="opt"><input type="radio" name="carrier" value="mvno"><span>알뜰폰<small>이미 알뜰폰 사용 중</small></span></label>
+          <label class="opt"><input type="radio" name="carrier" value="unknown" checked><span>모름</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="nav-btns"><button class="btn btn-ghost" type="button" data-prev>이전</button><button class="btn btn-primary" type="button" data-next>다음</button></div>
+  </div>
+
+  <!-- STEP 3: 인터넷·TV -->
+  <div class="panel" data-step="2" hidden>
+    <h2>인터넷 · TV</h2>
+    <div class="form-grid">
+      <div class="opts" role="radiogroup" aria-label="인터넷 사용">
+        <label class="opt"><input type="radio" name="internet" value="internet" checked><span>인터넷만</span></label>
+        <label class="opt"><input type="radio" name="internet" value="tv"><span>인터넷 + TV</span></label>
+        <label class="opt"><input type="radio" name="internet" value="none"><span>사용 안 함</span></label>
+      </div>
+      <div id="internet-detail" class="form-grid">
+        <div><label for="internetFee">월 요금 (원)</label><input id="internetFee" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 42000"></div>
+        <div><label>약정 만료</label>
+          <div class="opts" role="radiogroup" aria-label="약정 만료">
+            <label class="opt"><input type="radio" name="contract" value="expired"><span>이미 지났어요</span></label>
+            <label class="opt"><input type="radio" name="contract" value="soon"><span>1년 안에 끝나요</span></label>
+            <label class="opt"><input type="radio" name="contract" value="long"><span>1년 이상 남았어요</span></label>
+            <label class="opt"><input type="radio" name="contract" value="unknown" checked><span>모름</span></label>
+          </div>
+        </div>
+        <div><label>휴대폰과 결합할인</label>
+          <div class="opts" role="radiogroup" aria-label="결합할인">
+            <label class="opt"><input type="radio" name="bundle" value="yes"><span>결합 중</span></label>
+            <label class="opt"><input type="radio" name="bundle" value="no"><span>결합 안 함</span></label>
+            <label class="opt"><input type="radio" name="bundle" value="unknown" checked><span>모름</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="nav-btns"><button class="btn btn-ghost" type="button" data-prev>이전</button><button class="btn btn-primary" type="button" data-next>다음</button></div>
+  </div>
+
+  <!-- STEP 4: 렌탈 -->
+  <div class="panel" data-step="3" hidden>
+    <h2>렌탈 (해당하는 것 모두)</h2>
+    <p class="muted">없으면 그냥 '다음'을 누르세요.</p>
+    <div class="form-grid">
+      <div class="opts">
+        <label class="opt"><input type="checkbox" class="rental-pick" value="water" data-label="정수기"><span>정수기</span></label>
+        <label class="opt"><input type="checkbox" class="rental-pick" value="air" data-label="공기청정기"><span>공기청정기</span></label>
+        <label class="opt"><input type="checkbox" class="rental-pick" value="bidet" data-label="비데"><span>비데</span></label>
+        <label class="opt"><input type="checkbox" class="rental-pick" value="massage" data-label="안마의자"><span>안마의자</span></label>
+        <label class="opt"><input type="checkbox" class="rental-pick" value="etc" data-label="기타 렌탈"><span>기타</span></label>
+      </div>
+      <div class="rental-row" data-for="water" hidden><b>정수기</b><div><label for="rfee-water">월 렌탈료</label><input id="rfee-water" type="number" inputmode="numeric" placeholder="예: 29900"></div><div><label for="rst-water">계약 상태</label><select id="rst-water"><option value="ongoing">의무기간 중</option><option value="ended">의무기간 끝남</option><option value="unknown" selected>모름</option></select></div></div>
+      <div class="rental-row" data-for="air" hidden><b>공기청정기</b><div><label for="rfee-air">월 렌탈료</label><input id="rfee-air" type="number" inputmode="numeric"></div><div><label for="rst-air">계약 상태</label><select id="rst-air"><option value="ongoing">의무기간 중</option><option value="ended">의무기간 끝남</option><option value="unknown" selected>모름</option></select></div></div>
+      <div class="rental-row" data-for="bidet" hidden><b>비데</b><div><label for="rfee-bidet">월 렌탈료</label><input id="rfee-bidet" type="number" inputmode="numeric"></div><div><label for="rst-bidet">계약 상태</label><select id="rst-bidet"><option value="ongoing">의무기간 중</option><option value="ended">의무기간 끝남</option><option value="unknown" selected>모름</option></select></div></div>
+      <div class="rental-row" data-for="massage" hidden><b>안마의자</b><div><label for="rfee-massage">월 렌탈료</label><input id="rfee-massage" type="number" inputmode="numeric"></div><div><label for="rst-massage">계약 상태</label><select id="rst-massage"><option value="ongoing">의무기간 중</option><option value="ended">의무기간 끝남</option><option value="unknown" selected>모름</option></select></div></div>
+      <div class="rental-row" data-for="etc" hidden><b>기타</b><div><label for="rfee-etc">월 렌탈료</label><input id="rfee-etc" type="number" inputmode="numeric"></div><div><label for="rst-etc">계약 상태</label><select id="rst-etc"><option value="ongoing">의무기간 중</option><option value="ended">의무기간 끝남</option><option value="unknown" selected>모름</option></select></div></div>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="nav-btns"><button class="btn btn-ghost" type="button" data-prev>이전</button><button class="btn btn-primary" type="button" data-next>다음</button></div>
+  </div>
+
+  <!-- STEP 5: 보험 -->
+  <div class="panel" data-step="4" hidden>
+    <h2>보험</h2>
+    <p class="muted">보험은 보장 내용을 비교해야 정확해서, 금액을 미리 단정하지 않고 '점검 필요 여부'만 알려드려요.</p>
+    <div class="form-grid">
+      <div class="grid g2">
+        <div><label for="insCount">가입한 보험 개수</label><select id="insCount"><option value="0">없음 / 모름</option><option value="1">1개</option><option value="2">2개</option><option value="3" selected>3개</option><option value="4">4개</option><option value="5">5개</option><option value="6">6개 이상</option></select></div>
+        <div><label for="insPremium">월 보험료 합계 (원)</label><input id="insPremium" type="number" inputmode="numeric" step="10000" placeholder="예: 250000"></div>
+      </div>
+      <div><label>갱신형 보험이 많나요?</label>
+        <div class="opts" role="radiogroup" aria-label="갱신형 여부">
+          <label class="opt"><input type="radio" name="renewable" value="most"><span>대부분 갱신형</span></label>
+          <label class="opt"><input type="radio" name="renewable" value="few"><span>일부 / 비갱신형</span></label>
+          <label class="opt"><input type="radio" name="renewable" value="unknown" checked><span>모름</span></label>
+        </div>
+      </div>
+      <div><label>실손보험 가입</label>
+        <div class="opts" role="radiogroup" aria-label="실손보험">
+          <label class="opt"><input type="radio" name="silson" value="yes"><span>있음</span></label>
+          <label class="opt"><input type="radio" name="silson" value="no"><span>없음</span></label>
+          <label class="opt"><input type="radio" name="silson" value="unknown" checked><span>모름</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="nav-btns"><button class="btn btn-ghost" type="button" data-prev>이전</button><button class="btn btn-primary" type="button" data-next>결과 보기</button></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="panel" data-step="5" hidden>
+    <h2 class="sr-only">진단 결과</h2>
+    <div id="result"></div>
+    <div id="lead-wrap" style="margin-top:34px">
+      <h3>정확한 금액, 담당 매니저가 확인해 드릴게요</h3>
+      <p class="muted">상담 전에 조건을 카톡으로 먼저 보내드립니다. 결정은 충분히 보신 뒤에 하세요.</p>
+      <form id="lead-form" class="form-grid" novalidate>
+        <div class="grid g2">
+          <div><label for="l-name">성함 <span class="req">*</span></label><input id="l-name" type="text" autocomplete="name"></div>
+          <div><label for="l-phone">연락처 <span class="req">*</span></label><input id="l-phone" type="tel" inputmode="tel" placeholder="010-1234-5678" autocomplete="tel"></div>
+        </div>
+        <div><label for="l-time">통화 편한 시간</label><select id="l-time"><option>언제든</option><option>오전 (9~12시)</option><option>오후 (12~18시)</option><option>저녁 (18~21시)</option></select></div>
+        <label class="check-line"><input type="checkbox" id="l-share"><span>결과를 <b>자녀(가족)에게도 공유</b>해 주세요 (상담 때 가족 연락처를 여쭤봅니다)</span></label>
+        <label class="check-line"><input type="checkbox" id="l-agree"><span><b>[필수]</b> 개인정보 수집·이용 동의 — 성함·연락처·진단 입력값을 상담 목적으로 수집하며, 상담 종료 후 1년 보관 뒤 파기합니다. 동의하지 않으실 수 있으나 이 경우 상담이 어렵습니다.</span></label>
+        <label class="check-line"><input type="checkbox" id="l-mkt"><span><b>[선택]</b> 마케팅 정보 수신 동의 — 무료 특강, 약정 만료 알림, 혜택 소식을 받습니다.</span></label>
+        <div class="error" id="lead-err" role="alert"></div>
+        <div class="nav-btns"><button class="btn btn-ghost" type="button" data-prev>입력 수정</button><button class="btn btn-primary" type="submit">무료 상담 신청</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+<script src="app.js"></script>
+</body>
+</html>
