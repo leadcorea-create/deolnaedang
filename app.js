@@ -284,7 +284,9 @@ function initPartner() {
 document.addEventListener('click', e => {
   if (location.hostname !== 'htmlpreview.github.io') return;
   const a = e.target.closest('a[href]'); if (!a) return;
-  const h = a.getAttribute('href');
+  let h = a.getAttribute('href') || '';
+  const m = h.match(/deolnaedang\/(?:blob\/)?main\/([^?#]+)(?:\?[^#]*)?(#.*)?$/);
+  if (m) h = m[1] + (m[2] || '');
   if (!h || /^(https?:|\/\/|tel:|sms:|mailto:|#|javascript:)/i.test(h)) return;
   e.preventDefault();
   const parts = h.split('#'), file = parts[0] || 'index.html';
