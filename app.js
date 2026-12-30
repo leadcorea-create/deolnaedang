@@ -279,3 +279,14 @@ function initPartner() {
   });
 }
 
+
+/* ---------- 미리보기 주소(htmlpreview)에서 내부 링크 보정 ---------- */
+document.addEventListener('click', e => {
+  if (location.hostname !== 'htmlpreview.github.io') return;
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const h = a.getAttribute('href');
+  if (!h || /^(https?:|tel:|sms:|mailto:|#|javascript:)/i.test(h)) return;
+  e.preventDefault();
+  const parts = h.split('#'), file = parts[0] || 'index.html';
+  location.href = 'https://htmlpreview.github.io/?https://github.com/leadcorea-create/deolnaedang/blob/main/' + file + (parts[1] ? '#' + parts[1] : '');
+}, true);
