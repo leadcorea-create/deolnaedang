@@ -201,3 +201,9 @@ dialog::backdrop{background:rgba(17,27,48,.55)}
   .float-cta .btn{flex:1;padding:0 10px;font-size:17px}
   .site-footer{padding-bottom:96px}
 }
+
+/* 글자 크게 (시니어 접근성) */
+html.big-text body{zoom:1.15}
+.font-toggle{border-color:var(--navy);color:var(--navy)}
+@media (max-width:980px){.font-toggle{width:100%}}
+.money-table td,.money-table th{vertical-align:top}

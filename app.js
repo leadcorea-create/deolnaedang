@@ -42,6 +42,7 @@ const SAVING_RULES = {
     manyPolicies: 5,                // 5개 이상 → 중복보장 점검 권장
     renewableMostly: true           // 대부분 갱신형 → 갱신 시 인상 점검 권장
   },
+  pensionDiscount: { rate: 0.5, cap: 11000 }, // 기초연금 수급자 이동통신요금 50% 감면, 월 최대 11,000원 (복지로, 2026-12 기준)
   keepThreshold: 5000               // 예상 절감 하한이 월 5천원 미만이면 '유지 권장' (공개 약속 ②)
 };
 
@@ -72,7 +73,7 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 /* ---------- 5) 공통 헤더/푸터 ---------- */
 function renderChrome() {
   const page = document.body.dataset.page || '';
-  const links = [['index', 'index.html', '홈'], ['about', 'about.html', '회사 소개'], ['index#process', 'index.html#process', '이용 방법'], ['index#seminar', 'index.html#seminar', '무료 특강'], ['partner', 'partner.html', '파트너 모집']];
+  const links = [['index', 'index.html', '홈'], ['about', 'about.html', '회사 소개'], ['index#process', 'index.html#process', '이용 방법'], ['index#seminar', 'index.html#seminar', '무료 특강'], ['money', 'money.html', '숨은 돈 찾기'], ['partner', 'partner.html', '파트너 모집']];
   const header = $('#site-header');
   if (header) {
     header.className = 'site-header';
@@ -81,8 +82,14 @@ function renderChrome() {
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav">메뉴</button>
       <nav class="nav" id="main-nav" aria-label="주 메뉴">
         ${links.map(([k, h, t]) => `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}>${t}</a>`).join('')}
+        <button class="btn btn-ghost btn-sm font-toggle" type="button" aria-pressed="false">글자 크게</button>
         <a class="btn btn-primary btn-sm" href="diagnose.html">3분 무료 진단</a>
       </nav></div>`;
+    const ft = $('.font-toggle', header);
+    const applyFont = on => { document.documentElement.classList.toggle('big-text', on); ft.setAttribute('aria-pressed', on); ft.textContent = on ? '글자 보통' : '글자 크게'; };
+    let bigOn = false; try { bigOn = localStorage.getItem('dnd_big') === '1'; } catch (e) {}
+    applyFont(bigOn);
+    ft.addEventListener('click', () => { bigOn = !bigOn; applyFont(bigOn); try { localStorage.setItem('dnd_big', bigOn ? '1' : '0'); } catch (e) {} });
     const t = $('.nav-toggle', header), n = $('#main-nav', header);
     t.addEventListener('click', () => { const o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o); t.textContent = o ? '닫기' : '메뉴'; });
   }
@@ -91,7 +98,7 @@ function renderChrome() {
     footer.className = 'site-footer';
     footer.innerHTML = `<div class="wrap"><div class="cols">
       <div><img src="logo_horizontal_white.svg" alt="덜내당" style="height:52px"><p style="margin-top:14px">누구도 몰라서 더 내지 않게.<br>통신·렌탈·보험 생활비를 진단하고, 정리하고, 끝까지 관리합니다.</p></div>
-      <div><h4>바로가기</h4><ul><li><a href="diagnose.html">3분 고정비 진단</a></li><li><a href="index.html#seminar">무료 생활비 특강</a></li><li><a href="partner.html">덜내당 아카데미(파트너)</a></li><li><a href="about.html">회사 소개</a></li></ul></div>
+      <div><h4>바로가기</h4><ul><li><a href="diagnose.html">3분 고정비 진단</a></li><li><a href="money.html">숨은 돈 찾기(무료 공공서비스)</a></li><li><a href="index.html#seminar">무료 생활비 특강</a></li><li><a href="partner.html">덜내당 아카데미(파트너)</a></li><li><a href="about.html">회사 소개</a></li></ul></div>
       <div><h4>상담</h4><ul><li>대표번호 ${esc(CONFIG.phone)}</li><li>${esc(CONFIG.hours)}</li><li><a href="index.html#faq">자주 묻는 질문</a></li><li><a href="#" onclick="alert('개인정보처리방침은 법인 설립 후 게시 예정입니다.');return false;">개인정보처리방침(게시 예정)</a></li></ul></div>
       </div>
       <div class="biz">${esc(CONFIG.bizInfo)}<br>덜내당의 진단 결과는 입력하신 정보를 바탕으로 한 예상치이며, 실제 요금·혜택은 상담 시점의 통신사·렌탈사·보험사 조건에 따라 달라질 수 있습니다. 보험 상담은 등록된 보험설계사만 진행합니다.<br>© 2026 덜내당 (가칭). 베타 준비 중인 내부 시안입니다.</div></div>`;
@@ -111,6 +118,15 @@ function calcDiagnosis(a) {
     else if (a.carrier === 'unknown' && fee > R.mobile.unknownCarrierHighFee) { rng = R.mobile.unknownSaving; why = `월 ${won(fee)}은 평균보다 높은 편입니다. 통신사·요금제 확인 후 정확히 계산해 드립니다.`; }
     if (rng) { items.push({ type: 'leak', area: '휴대폰', title: `휴대폰 ${lines}회선 요금제 조정`, min: rng[0] * lines, max: rng[1] * lines, why }); min += rng[0] * lines; max += rng[1] * lines; }
     else items.push({ type: 'ok', area: '휴대폰', title: '휴대폰 요금은 적정해 보여요', min: 0, max: 0, why: `회선당 월 ${won(fee)}은 기준(${a.carrier === 'mvno' ? won(R.mobile.mvnoHighFee) : won(R.mobile.mnoHighFee)}) 이하입니다. 부가서비스만 점검해 드릴게요.` });
+  }
+  // 기초연금 통신비 감면 (정부 제도, 수수료 없음)
+  if (a.pension === 'notapplied') {
+    const cap = R.pensionDiscount.cap, est = fee > 0 ? Math.min(Math.round(fee * R.pensionDiscount.rate), cap) : cap;
+    const lo = fee > 0 ? est : 5000;
+    items.push({ type: 'leak', area: '정부 감면', title: '기초연금 통신비 감면 미신청', min: lo, max: est, why: `기초연금을 받으시면 본인 명의 휴대폰 1회선 요금의 50%, 월 최대 ${won(cap)}을 감면받을 수 있어요. 복지로·정부24 온라인, 주민센터, 휴대폰으로 국번 없이 1523에 전화해 무료로 신청합니다. 덜내당 상담과 관계없이 지금 바로 신청하셔도 됩니다.` });
+    min += lo; max += est;
+  } else if (a.pension === 'unknown' && (a.household === 'senior' || a.household === 'child')) {
+    items.push({ type: 'check', area: '정부 감면', title: '기초연금 통신비 감면 확인', min: 0, max: 0, why: '기초연금 수급자라면 휴대폰 요금을 월 최대 11,000원 감면받을 수 있어요. 고지서에 "복지할인" 항목이 있는지 확인해 보세요. 없으면 1523(휴대폰, 국번 없이)으로 신청할 수 있습니다.' });
   }
   // 인터넷·TV
   if (a.internet && a.internet !== 'none') {
@@ -184,6 +200,13 @@ function newLead(o) {
   return Object.assign({ id: uid(), createdAt: now, name: '', phone: '', time: '', source: '', householdType: '', shareChild: false, consentCollect: false, consentMarketing: false, answers: null, result: null, status: '신규', owner: '미배정', memo: '', contracts: [], history: [{ status: o.status || '신규', at: now }], firstResponseAt: null, reportSentAt: null, callbackAt: null, statusAt: now }, o);
 }
 
+
+function shareSummary(r) {
+  const lines = r.items.filter(i => i.type !== 'ok').map(i => `- ${i.area}: ${i.title}${i.type === 'leak' ? ` (월 ${manwon(i.min)}~${manwon(i.max)})` : ''}`);
+  const head = r.keep ? '지금은 크게 바꾸지 않아도 된다는 결과예요.' : `새는 돈 예상: 월 ${manwon(r.min)}~${manwon(r.max)} (1년 ${manwon(r.min * 12)}~${manwon(r.max * 12)})`;
+  return `[덜내당 3분 진단 결과]\n${head}\n${lines.join('\n')}\n※ 예상치이며 상담 후 확정돼요.\n같이 보기: ${location.href.split('#')[0]}`;
+}
+
 /* ---------- 진단 마법사 ---------- */
 function initDiagnose() {
   const panels = $$('.panel[data-step]');
@@ -211,13 +234,19 @@ function initDiagnose() {
   $$('[data-next]').forEach(b => b.addEventListener('click', () => { if (!validate(cur)) return; if (cur === total - 2) renderResult(); show(cur + 1); }));
   $$('[data-prev]').forEach(b => b.addEventListener('click', () => show(Math.max(0, cur - 1))));
   let lastAnswers = null, lastResult = null;
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('#share-result') || !lastResult) return;
+    const text = shareSummary(lastResult);
+    if (navigator.share) { try { await navigator.share({ title: '덜내당 진단 결과', text }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+    location.href = 'sms:' + (/iPhone|iPad|Mac/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(text);
+  });
   function collect() {
     const v = n => { const el = $(`input[name="${n}"]:checked`); return el ? el.value : ''; };
     return {
       household: v('household'), mobileLines: $('#mobileLines').value, mobileFee: $('#mobileFee').value, carrier: v('carrier') || 'unknown',
       internet: v('internet') || 'none', internetFee: $('#internetFee').value, contract: v('contract') || 'unknown', bundle: v('bundle') || 'unknown',
       rentals: $$('.rental-pick:checked').map(cb => ({ name: cb.dataset.label, fee: +$(`#rfee-${cb.value}`).value || 0, status: $(`#rst-${cb.value}`).value })),
-      insCount: $('#insCount').value, insPremium: $('#insPremium').value, renewable: v('renewable') || 'unknown', hasSilson: v('silson') || 'unknown'
+      insCount: $('#insCount').value, insPremium: $('#insPremium').value, renewable: v('renewable') || 'unknown', hasSilson: v('silson') || 'unknown', pension: v('pension') || 'unknown'
     };
   }
   function renderResult() {
@@ -225,13 +254,15 @@ function initDiagnose() {
     const r = lastResult, box = $('#result');
     const head = r.keep
       ? `<div class="result-hero"><span class="tag tag-green">솔직한 진단</span><h2 style="margin-top:14px">지금은 크게 바꾸지 않으셔도 괜찮아요</h2><p class="lead" style="color:#D6DCEA">예상 절감액이 월 ${won(SAVING_RULES.keepThreshold)} 미만이라 <b>유지를 권장</b>합니다. 아래 점검 항목만 확인해 보세요.</p></div>`
-      : `<div class="result-hero"><span class="tag">3분 진단 결과 · 예상치</span><p style="margin:16px 0 0;font-size:20px">새는 돈을 찾았어요</p><div class="big-num">월 ${manwon(r.min)} ~ ${manwon(r.max)}</div><p style="font-size:20px;margin:6px 0 0">1년이면 <b style="color:#FFB36B">${manwon(r.min * 12)} ~ ${manwon(r.max * 12)}</b></p></div>`;
+      : `<div class="result-hero"><span class="tag">3분 진단 결과 · 예상치</span><p style="margin:16px 0 0;font-size:20px">새는 돈을 찾았어요</p><div class="big-num">월 ${manwon(r.min)} ~ ${manwon(r.max)}</div><p style="font-size:20px;margin:6px 0 0">1년이면 <b style="color:#FFB36B">${manwon(r.min * 12)} ~ ${manwon(r.max * 12)}</b> · 2년이면 <b style="color:#FFB36B">${manwon(r.min * 24)} ~ ${manwon(r.max * 24)}</b></p></div>`;
     const cards = r.items.length ? r.items.map(it => `<div class="card leak-card ${it.type === 'ok' ? 'ok' : it.type === 'check' ? 'check' : ''}">
         <span class="tag ${it.type === 'leak' ? 'tag-red' : it.type === 'ok' ? 'tag-green' : ''}">${esc(it.area)} · ${it.type === 'leak' ? '새는 돈' : it.type === 'ok' ? '적정' : '점검 권장'}</span>
         <h3 style="margin-top:10px">${esc(it.title)}${it.type === 'leak' ? ` <span style="color:var(--orange-d)">월 ${manwon(it.min)}~${manwon(it.max)}</span>` : ''}</h3>
         <p style="margin:0">${esc(it.why)}</p></div>`).join('') : '<div class="card"><p>입력된 항목이 없어요. 이전 단계에서 요금을 입력하면 더 정확해집니다.</p></div>';
     box.innerHTML = head + `<h3 style="margin-top:30px">항목별 진단</h3>${cards}
-      <p class="note" style="margin-top:16px">※ 입력하신 정보로 계산한 <b>예상치</b>이며, 실제 요금·혜택은 상담 시점의 통신사·렌탈사·보험사 조건에 따라 달라지고 <b>상담 후 확정</b>됩니다. 보험은 금액을 미리 단정하지 않으며, 등록된 보험설계사만 상담합니다.</p>`;
+      <div class="card" style="margin-top:22px"><h3>무료로 더 찾을 수 있는 돈</h3><p style="margin:0 0 12px">해지한 휴대폰·인터넷의 돌려받지 못한 요금, 청구하지 않은 보험금은 공공 창구에서 직접 무료로 조회할 수 있어요.</p><a class="btn btn-ghost btn-sm" href="money.html">숨은 돈 찾기 안내 보기</a></div>
+      <div class="card" style="margin-top:14px"><h3>가족과 같이 보기</h3><p style="margin:0 0 12px">결과를 자녀나 가족에게 보내서 함께 결정하세요. 덜내당에는 아무 정보도 전송되지 않아요.</p><button class="btn btn-ghost btn-sm" type="button" id="share-result">결과 보내기</button></div>
+      <p class="note" style="margin-top:16px">※ 비교는 첫 달 요금이 아니라 <b>할인이 끝난 뒤 요금과 위약금까지 포함한 24개월 총액</b> 기준으로 안내합니다. 입력하신 정보로 계산한 <b>예상치</b>이며, 실제 요금·혜택은 상담 시점의 통신사·렌탈사·보험사 조건에 따라 달라지고 <b>상담 후 확정</b>됩니다. 보험은 금액을 미리 단정하지 않으며, 등록된 보험설계사만 상담합니다.</p>`;
   }
   // 상담 신청
   $('#lead-form').addEventListener('submit', e => {
