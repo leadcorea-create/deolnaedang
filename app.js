@@ -66,6 +66,7 @@ const Store = {
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const won = n => (Math.round(n || 0)).toLocaleString('ko-KR') + '원';
 const manwon = n => { const v = Math.round((n || 0) / 1000) / 10; return (Number.isInteger(v) ? v : v.toFixed(1)) + '만원'; };
+const rng2 = (a, b) => manwon(a) === manwon(b) ? manwon(a) : `${manwon(a)} ~ ${manwon(b)}`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -254,10 +255,10 @@ function initDiagnose() {
     const r = lastResult, box = $('#result');
     const head = r.keep
       ? `<div class="result-hero"><span class="tag tag-green">솔직한 진단</span><h2 style="margin-top:14px">지금은 크게 바꾸지 않으셔도 괜찮아요</h2><p class="lead" style="color:#D6DCEA">예상 절감액이 월 ${won(SAVING_RULES.keepThreshold)} 미만이라 <b>유지를 권장</b>합니다. 아래 점검 항목만 확인해 보세요.</p></div>`
-      : `<div class="result-hero"><span class="tag">3분 진단 결과 · 예상치</span><p style="margin:16px 0 0;font-size:20px">새는 돈을 찾았어요</p><div class="big-num">월 ${manwon(r.min)} ~ ${manwon(r.max)}</div><p style="font-size:20px;margin:6px 0 0">1년이면 <b style="color:#FFB36B">${manwon(r.min * 12)} ~ ${manwon(r.max * 12)}</b> · 2년이면 <b style="color:#FFB36B">${manwon(r.min * 24)} ~ ${manwon(r.max * 24)}</b></p></div>`;
+      : `<div class="result-hero"><span class="tag">3분 진단 결과 · 예상치</span><p style="margin:16px 0 0;font-size:20px">새는 돈을 찾았어요</p><div class="big-num">월 ${rng2(r.min, r.max)}</div><p style="font-size:20px;margin:6px 0 0">1년이면 <b style="color:#FFB36B">${rng2(r.min * 12, r.max * 12)}</b> · 2년이면 <b style="color:#FFB36B">${rng2(r.min * 24, r.max * 24)}</b></p></div>`;
     const cards = r.items.length ? r.items.map(it => `<div class="card leak-card ${it.type === 'ok' ? 'ok' : it.type === 'check' ? 'check' : ''}">
         <span class="tag ${it.type === 'leak' ? 'tag-red' : it.type === 'ok' ? 'tag-green' : ''}">${esc(it.area)} · ${it.type === 'leak' ? '새는 돈' : it.type === 'ok' ? '적정' : '점검 권장'}</span>
-        <h3 style="margin-top:10px">${esc(it.title)}${it.type === 'leak' ? ` <span style="color:var(--orange-d)">월 ${manwon(it.min)}~${manwon(it.max)}</span>` : ''}</h3>
+        <h3 style="margin-top:10px">${esc(it.title)}${it.type === 'leak' ? ` <span style="color:var(--orange-d)">월 ${rng2(it.min, it.max)}</span>` : ''}</h3>
         <p style="margin:0">${esc(it.why)}</p></div>`).join('') : '<div class="card"><p>입력된 항목이 없어요. 이전 단계에서 요금을 입력하면 더 정확해집니다.</p></div>';
     box.innerHTML = head + `<h3 style="margin-top:30px">항목별 진단</h3>${cards}
       <div class="card" style="margin-top:22px"><h3>무료로 더 찾을 수 있는 돈</h3><p style="margin:0 0 12px">해지한 휴대폰·인터넷의 돌려받지 못한 요금, 청구하지 않은 보험금은 공공 창구에서 직접 무료로 조회할 수 있어요.</p><a class="btn btn-ghost btn-sm" href="money.html">숨은 돈 찾기 안내 보기</a></div>
